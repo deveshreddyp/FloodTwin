@@ -145,3 +145,17 @@ test('Rejects invalid parameters instead of silently simulating them',()=>{
   for(const invalid of [{rain:-1},{duration:1.25},{duration:0},{drain:NaN},{dt:3},{tail:-1},{plan:'pipe'}])
     assert.throws(()=>run(invalid),RangeError);
 });
+
+test('Quarter-hour radar input is mass-conserving and ceases at its boundary',()=>{
+  const E = require('../engine.js');
+  const {frames,summary}=E.run({quarters:[0,8,4,12],tail:3});
+  assert.equal(frames.length,64);
+  for(const [min,rate,mm] of [[0,0,0],[15,32,0],[30,16,8],[45,48,12],[60,0,24],[63,0,24]]){
+    assert.equal(frames[min].rain,rate);
+    assert.ok(Math.abs(frames[min].input-43.2*mm)<1e-7);
+  }
+  assert.ok(summary.maxAbsError<1e-7);
+  for(const bad of [[],[-1],[NaN],[Infinity],[null],[201],new Array(3),Array(25).fill(0)]){
+    assert.throws(()=>E.run({quarters:bad}),RangeError);
+  }
+});

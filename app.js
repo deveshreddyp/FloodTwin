@@ -130,7 +130,7 @@ function run(resetTime=true){
   $('verify').disabled=false;set('verify','Check at 1 s steps');
   const plans=t?[state.plan,state.plan]:state.plan==='duel'?['green','drains']:['baseline',state.plan];
   pair=plans.map((p,i)=>calc(t?[15,60][i]:state.duration,p,state.drain,state.cut));
-  summarize();draw();chart();
+  summarize();draw();chart();compareGrid();
 }
 $('play').onclick=()=>{
   if(playing)return pause();
@@ -207,6 +207,8 @@ function matrix(){
       const [cls,word]=k<0?['switch','Flip']:k===0?['tie','Tie']:a<b?['green','G']:['drains','I'];
       const btn=document.createElement('button');
       btn.className=cls;btn.textContent=word;
+      const outcome=dx=>gridOrder(['green','drains'].map(plan=>gridCell(t,plan,d,c,dx)));
+      if(outcome(5)!==outcome(2.5))btn.classList.add('sensitive');
       btn.title=t+' min, '+c+' cm, '+d+'% availability. Gardens vs larger inlets. Peak '+fmt(a)+' vs '+fmt(b)+' m². Exposure '+fmt(g)+' vs '+fmt(h)+' m²·min.';
       btn.setAttribute('aria-label',btn.title);btn.onclick=()=>openPair(t,c,d);
       grid.appendChild(btn);
@@ -215,3 +217,70 @@ function matrix(){
   }
 }
 matrix();
+
+function gridCell(t,plan,d,c,dx){
+  return gridResults.find(v=>v.duration_min===t&&v.plan===plan&&v.availability_pct===d&&v.cutoff_cm===c&&v.grid_m===dx);
+}
+function gridOrder([a,b]){
+  return Math.sign(a.peak_m2-b.peak_m2)+','+Math.sign(a.exposure_m2_min-b.exposure_m2_min);
+}
+function compareGrid(){
+  const lookup=dx=>pair.map(({r:{params:p}})=>gridCell(p.duration,p.plan,p.drain,state.cut,dx));
+  const coarse=lookup(5),fine=lookup(2.5);
+  const pooled=fine.map(v=>({peak_m2:v.pooled_peak_m2,exposure_m2_min:v.pooled_exposure_m2_min}));
+  const same=gridOrder(coarse)===gridOrder(fine),time=state.mode==='time';
+  const ratio=([a,b])=>b.peak_m2?(a.peak_m2/b.peak_m2).toFixed(2)+'×':null;
+  const labels=pair.map((v,i)=>$('name'+i).textContent);
+  const headline=same?'Both rankings hold on the finer grid':'The grid changes the ranking';
+  set('gridTitle',headline);
+  const numbers=time&&ratio(coarse)&&ratio(fine);
+  set('shortGrid',numbers?'Grid check · '+ratio(coarse)+' → '+ratio(fine)+' ↓':(same?'Grid check · rankings hold ↓':'Grid check · ranking changes ↓'));
+  $('shortGrid').classList.toggle('fragile',!same);
+  const lower=(a,b)=>a===b?'Tie':labels[+(b<a)];
+  set('gridNote',numbers?'The burst-to-hour ratio in peak road area changes from '+ratio(coarse)+' at 5 m to '+ratio(fine)+' at 2.5 m. The short storm produces a larger peak and greater exposure in 59 of 60 comparisons on each grid.':
+    'Compare '+labels[0]+' (A) and '+labels[1]+' (B). In 4 of 30 garden versus inlet comparisons, changing the grid alters at least one ranking. Small differences deserve caution.');
+  const f=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
+  $('gridRows').innerHTML=[coarse,fine,pooled].map(([a,b],i)=>{
+    const val=(k,unit)=>'<div class="lineVal"><span class="a">A &nbsp;'+f(a[k])+'</span><span class="b">B &nbsp;'+f(b[k])+'</span></div><small>Lower · '+lower(a[k],b[k])+'</small>';
+    return '<div><h3>'+['5 m cells','2.5 m cells','2.5 m pooled to 5 m'][i]+'</h3><p>Peak road area · m²</p>'+val('peak_m2')+'<p>Exposure · m²·min</p>'+val('exposure_m2_min')+'</div>';
+  }).join('');
+}
+let stage=-1,guideClock,guideFrame;
+const tourSteps=[
+  ['Each storm drops 1,036.8 m³. Compare the largest road footprints at different minutes.',()=>{
+    state={...initial};run();document.querySelector('.intro').scrollIntoView();
+  }],
+  ['Watch both storms on the same clock. The short burst spreads across roads first.',()=>{
+    seek(0);guideFrame=setInterval(()=>{if(state.minute>=90)clearInterval(guideFrame);else seek(state.minute+1)},84);
+  }],
+  ['A late snapshot gets the ranking backwards. At minute 90, only B still crosses 5 cm.',()=>{
+    seek(90);document.querySelector('.playback').scrollIntoView({block:'center'});
+  }],
+  ['On the coarse grid, gardens reduce the peak more. Larger inlets reduce total exposure more.',()=>{
+    openPair(60,2,100);document.querySelector('.maps').scrollIntoView({block:'center'});
+  }],
+  ['Smaller cells change the peak winner. The safer scientific conclusion is that this ranking is fragile.',()=>{
+    $('grid').scrollIntoView({block:'center'});
+  }],
+  ['Do these equations transfer to a real sensor? Check the misses on six later Brooklyn storms.',()=>{
+    $('method').previousElementSibling.scrollIntoView({block:'center'});
+  }]
+];
+function endTour(){
+  clearTimeout(guideClock);clearInterval(guideFrame);stage=-1;$('tour').hidden=true;
+}
+function advance(){
+  clearTimeout(guideClock);clearInterval(guideFrame);
+  if(++stage>=tourSteps.length){endTour();return}
+  $('tour').hidden=false;
+  set('tourStep','FLOODTWIN   /   '+(stage+1)+' OF '+tourSteps.length);
+  set('tourText',tourSteps[stage][0]);
+  set('tourNext',stage===5?'Finish':'Next →');
+  tourSteps[stage][1]();
+  guideClock=setTimeout(advance,[6500,8800,6500,7200,8000,8000][stage]);
+}
+$('guide').onclick=()=>{endTour();advance()};
+$('tourNext').onclick=advance;$('tourExit').onclick=endTour;
+document.addEventListener('click',e=>{if(stage>=0&&!e.target.closest('#tour,#guide'))endTour()},true);
+document.addEventListener('keydown',e=>{if(stage>=0&&e.key==='Escape')endTour()});
+if(new URLSearchParams(location.search).get('tour')==='1')advance();

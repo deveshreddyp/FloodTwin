@@ -8,17 +8,18 @@
 <meta name="description" content="An interactive experiment in urban surface water. Change storm duration, street design and drain capacity on a 5 m synthetic grid. Audit the results cell by cell.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
-<script src="engine.js" defer></script><script src="map.js" defer></script><script src="experiments/ranking.js" defer></script><script src="app.js" defer></script>
+<script src="engine.js" defer></script><script src="map.js" defer></script><script src="experiments/ranking.js" defer></script><script src="verification/grid/results.js" defer></script><script src="app.js" defer></script>
 </head>
 <body>
-<header><nav class="wrap"><a class="brand" href="./"><img alt="" src="mark.svg" width="34" height="34">FloodTwin</a><span class="tag">Urban hydrology lab</span>
-<div class="tools"><a href="#method">Method</a><a class="source" href="https://github.com/deveshreddyp/FloodTwin">Source ↗</a><button id="share" class="secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15l6-6m-4-1 3-3a4.3 4.3 0 0 1 6 6l-3 3M7 10l-3 3a4.3 4.3 0 0 0 6 6l3-3"/></svg><span>Copy link</span></button></div></nav></header>
+<header><nav class="wrap"><a class="brand" href="./"><img alt="" src="mark.svg" width="34" height="34">FloodTwin</a><span class="tag">Urban hydrology lab · Synthetic streets</span>
+<div class="tools"><a href="evidence/index.html" class="empirical">Field test ↗</a><a href="#method" class="source">Method</a><a class="source" href="https://github.com/deveshreddyp/FloodTwin">Source ↗</a><button id="share" class="secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15l6-6m-4-1 3-3a4.3 4.3 0 0 1 6 6l-3 3M7 10l-3 3a4.3 4.3 0 0 0 6 6l3-3"/></svg><span>Copy link</span></button></div></nav></header>
 <main class="wrap">
 <section class="intro">
 <div><h1>Same rain. <em>Different flood.</em></h1>
 <p id="question">What changes when 24 mm falls in 15 minutes instead of an hour?</p></div>
 <div class="verdict" aria-live="polite"><strong id="ratio">…</strong><span id="meaning">Calculating peak road area</span></div>
 </section>
+<div id="story"><a href="#grid" id="shortGrid">Grid check</a><a href="evidence/index.html">Compare 9 measured storms ↗</a><button id="guide">▷ 45 s tour</button></div>
 <div class="controls">
 <div class="seg" id="mode"><button data-value="time" aria-pressed="true">Storm duration</button><button data-value="plan" aria-pressed="false">Street design</button></div>
 <label><span id="planTitle">Street design</span><select id="plan"><option value="baseline">Existing streets</option><option value="green">Rain gardens</option><option value="drains">Larger inlets</option><option value="hybrid">Both upgrades</option><option value="duel" hidden>Gardens vs inlets</option></select></label>
@@ -46,20 +47,28 @@
 <div id="chart"></div>
 <div id="exposure"></div><p class="hint" id="hint"></p>
 </section>
-<section class="finding"><div><div class="eyebrow">Try a counterexample</div><h2>Change the metric and the winner flips.</h2><p>With 24 mm in an hour and a 2 cm threshold, rain gardens win on peak road area by just two cells. Larger inlets win on total exposure over 90 minutes. Five of 30 design comparisons switch winners when the metric changes.</p></div><button class="primary" id="example">Run the test <span>→</span></button></section>
-<section class="panel" id="sweep"><div class="eyebrow">Sensitivity · 30 comparisons</div><h2>Rain gardens or larger inlets?</h2><p>Each square shows which design has the smaller peak and which has less exposure. Select any square to run the pair. Columns show available inlet capacity.</p><div class="matrixkey"><span class="green">Gardens lead</span><span class="drains">Inlets lead</span><span class="switch">Ranking flips</span><span class="tie">Tie on a metric</span></div><div id="matrix"></div><p class="hint">The 30 comparisons share storm inputs. Five reversals in this grid do not estimate a real-world probability. <a href="experiments/sweep.csv" download>Get all 120 rows ↓</a></p></section><section class="panel" id="audit">
+<section class="panel" id="grid">
+<div class="figurehead"><div><div class="eyebrow">Grid sensitivity · same inputs, smaller cells</div><h2 id="gridTitle"></h2></div><a href="verification/grid/results.csv" download>↓ All 240 results</a></div>
+<p id="gridNote"></p>
+<div id="gridRows"></div>
+<p class="hint">These precomputed comparisons use a 0.5 s step on both grids. The replay above uses 5 m cells and a 2 s step. Pooled values average four small cells before applying the depth threshold. <a href="https://github.com/deveshreddyp/FloodTwin/tree/main/verification/grid">Study design ↗</a></p>
+</section>
+<section class="finding"><div><div class="eyebrow">Try a counterexample</div><h2>Two cells decided it. A finer grid reversed it.</h2><p>With 24 mm in an hour and a 2 cm cutoff, rain gardens have the smaller peak on the 5 m grid. At 2.5 m, larger inlets have the smaller peak. Exposure favours inlets on both. Try it, then inspect the grid check.</p></div><button class="primary" id="example">Run the test <span>→</span></button></section>
+<section class="panel" id="sweep"><div class="eyebrow">Sensitivity · 30 comparisons</div><h2>Rain gardens or larger inlets?</h2><p>On the 5 m replay, G and I mark the design with both a smaller peak and less exposure. Flip means the two metrics disagree. An outlined square changes at least one ranking between grids at the same 0.5 s step. Select any square to run the pair. Columns show available inlet capacity.</p><div class="matrixkey"><span class="green">Gardens lead</span><span class="drains">Inlets lead</span><span class="switch">Ranking flips</span><span class="tie">Tie on a metric</span></div><div id="matrix"></div><p class="hint">The 30 comparisons share storm inputs. Of the five metric reversals on the coarse grid, three persist on the finer grid. One new reversal appears. <a href="experiments/sweep.csv" download>Get all 120 rows ↓</a></p></section><section class="panel" id="audit">
 <div class="figurehead"><div><div class="eyebrow">Water balance · minute 90</div><h2>Where did the 1,036.8 m³ go?</h2></div><button class="link" id="verify">Check at 1 s steps</button></div>
 <div class="balances" id="balances"></div>
 <p id="check" role="status"></p>
 <p class="hint">Each bar accounts for all the rain over 43,200 m². Conservation checks the arithmetic. Field accuracy would require measured street depths.</p>
 </section>
+<section class="finding"><div><div class="eyebrow">Measured data · Brooklyn, NY</div><h2>Does the model transfer to a real street?</h2><p>We used three storms to fit a scale factor and six later ones to test it. Compare the raw predictions, adjusted model and simple rainfall estimates against measured peaks at one FloodNet sensor.</p></div><a class="primary" href="evidence/index.html">See the errors →</a></section>
 <section id="method">
-<div class="eyebrow">Study notes</div><h2>One measured quantity. Two designed storms.</h2>
+<div class="eyebrow">Study notes</div><p><a href="assets/FloodTwin.mp4">Watch the 50-second walkthrough ↗</a> · <a href="https://github.com/deveshreddyp/FloodTwin/tree/main/verification/bench">Field runoff test on 8 plots ↗</a></p><h2>One measured quantity. Two designed storms.</h2>
 <p><a href="https://doi.org/10.3389/feart.2022.883842">Davis et al. (2022), Fig. 4C ↗</a> report a 15-minute maximum of 24 mm from Bengaluru sensors. FloodTwin uses that amount in two uniform, triangular rain pulses on a <strong>synthetic neighbourhood</strong>. The map, timing within each storm and street parameters are assumptions. This is an experiment, unsuitable for forecasts, route safety or sizing infrastructure.</p>
 <details><summary>How the simulation works</summary><p>Start with 1,728 dry cells, each 5 m across. Roofs shed water to two edges. Every two seconds, rain lands, soil takes up water, nine inlets remove available water and adjacent cells exchange water according to differences in surface elevation. Equal and opposite transfers conserve mass. There is no outflow at the perimeter.</p><p>The model approximates surface storage and diffusion. It omits momentum, backflow, a connected sewer network and soil saturation. The design storm peaks at twice the mean rain rate. Each comparison uses the same elapsed time from the start of rain.</p><a href="https://github.com/deveshreddyp/FloodTwin/blob/main/MODEL.md">Equations, parameters and limitations ↗</a></details>
 <details><summary>What changes between designs?</summary><p>Rain gardens replace 5,400 m² of grass with strips that absorb up to 85 mm/h and slow surface exchange. Larger inlets double each inlet’s nominal 40 L/s capacity. Availability scales every inlet equally. The combined design applies both changes. The baseline is a hypothetical layout with 20 roofs.</p></details>
 <details><summary>How to reproduce or challenge a result</summary><p>The maps show depth at one-minute samples. Peak road area counts all street cells at or above the selected depth at each sample and takes the largest count × 25 m². This reporting threshold has no safety interpretation. Each map initially shows the first minute of its own maximum. Select a minute to synchronize the maps.</p><p>Change the threshold to see how a single metric can hide shallow, widespread flooding. Export both time series, inspect the water balance and halve the time step. A consistent simulation can still model the wrong physics.</p><a href="https://github.com/deveshreddyp/FloodTwin/tree/main/experiments">Full sensitivity sweep ↗</a> · <a href="https://github.com/deveshreddyp/FloodTwin/tree/main/verification">Python cross-check of 314,496 depths ↗</a></details>
 </section>
 </main>
-<footer><div class="wrap"><strong>FloodTwin</strong><span>Computational Science Challenge · 2026</span><span>Built with OpenAI Codex assistance · All calculations run locally</span><a href="https://github.com/deveshreddyp/FloodTwin">GitHub ↗</a></div></footer>
+<footer><div class="wrap"><strong>FloodTwin</strong><span>Computational Science Challenge · 2026</span><span>Built with OpenAI Codex assistance · Simulations run locally</span><a href="https://github.com/deveshreddyp/FloodTwin">GitHub ↗</a></div></footer>
+<aside id="tour" hidden aria-label="Guided experiment"><div><div id="tourStep"></div><strong id="tourText" aria-live="polite"></strong></div><div><button id="tourNext">Next →</button><button id="tourExit" aria-label="End tour">✕</button></div></aside>
 </body></html>

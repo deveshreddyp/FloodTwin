@@ -7,6 +7,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={"width":1360,"height":980})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_default_timeout(12000)
     base = Path(__file__).resolve().parents[1]
     url = (base/"index.html").as_uri()
     page.goto(url)
@@ -20,7 +21,7 @@ with sync_playwright() as pw:
     assert page.locator("#matrix button").count() == 30
     assert page.locator("#matrix .switch").count() == 5
     page.click("#play")
-    page.wait_for_function("document.querySelector('#scrub').value>1")
+    page.wait_for_function("Number(document.querySelector('#scrub').value)>1")
     page.click("#play")
     assert "Play" in text("#play")
     page.locator("#scrub").press("End")
@@ -56,7 +57,7 @@ with sync_playwright() as pw:
         data=list(csv.DictReader(file))
     for i in range(30):
         btn=page.locator("#matrix button").nth(i)
-        btn.click()
+        btn.click(timeout=6000)
         t=page.input_value("#duration")
         c=page.input_value("#cut")
         d=page.input_value("#drain")

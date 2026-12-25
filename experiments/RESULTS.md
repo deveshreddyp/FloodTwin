@@ -2,6 +2,8 @@
 
 **In five of 30 comparisons, rain gardens gave a smaller peak road footprint while larger inlets gave less flooding over time.** The choice depends on whether the goal is to limit the largest simultaneous footprint or reduce how much road stays wet and for how long.
 
+**Important limitation.** This table holds the cell width at 5 m. When cells shrink to 2.5 m, only three of the five disagreements persist and a new one appears. The sign of the peak difference in the example below changes. See the [spatial check](../verification/grid/README.md).
+
 ## A case where the metrics disagree
 
 Take 24 mm in one hour, fully available inlets and a 2 cm cutoff. The model counts every road cell with at least that much water.

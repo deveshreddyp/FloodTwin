@@ -105,7 +105,7 @@ The suite tests triangular rainfall integration, roof weights, adjacency, nonneg
 | 60 min baseline | 80.1289 | 80.1242 | 80.1218 |
 | 60 min hybrid | 45.6850 | 45.6823 | 45.6809 |
 
-Quartering the step changed peak depth by less than 0.043 mm for these four cases. Road peak areas stayed fixed, while peak total footprints differed by up to one 25 m² cell. This tests temporal discretization for specific inputs. Parameter and spatial uncertainty remain unmeasured by this check.
+Quartering the step changed peak depth by less than 0.043 mm for these four cases. Road peak areas stayed fixed, while peak total footprints differed by up to one 25 m² cell. This tests temporal discretization for specific inputs. This check alone does not assess parameter or spatial uncertainty. See the [grid refinement study](verification/grid/README.md) and [measured peak comparison](evidence/README.md) for separate tests.
 
 **Sensitivity to inlet availability.** The 15-minute trial shows why the relative benefits depend on assumptions. With 25% capacity remaining, either intervention alone yields the same peak road area. With every inlet blocked, doubling nominal capacity changes nothing.
 
@@ -131,6 +131,6 @@ for (const drain of [0, 25, 50, 75, 100]) {
 
 ## Limits and next experiment
 
-Constant soil capacity ignores saturation. The 5 m grid smooths out curbs and sub-cell flow paths. There is no external watershed, sewer backflow, moving traffic or spatial rainfall variation. No street depths were observed for calibration. The model supports a controlled comparison of hypothetical designs only. It cannot certify drainage capacity, road safety or a real flood forecast.
+Constant soil capacity ignores saturation. The 5 m grid smooths out curbs and sub-cell flow paths. There is no external watershed, sewer backflow, moving traffic or spatial rainfall variation. The synthetic map has no site-specific calibration. The [Brooklyn test](evidence/README.md) fits a separate multiplier to a measured point series without changing any street parameters. The model supports a controlled comparison of hypothetical designs only. It cannot certify drainage capacity, road safety or a real flood forecast.
 
 A field study would require surveyed terrain, mapped inlet capacities, event rainfall time series and measured water depths. Calibrate on one group of storms, then evaluate separate events using peak-depth error, peak timing error and overlap of observed and modeled footprints. Report spatial resolution sensitivity alongside those results.

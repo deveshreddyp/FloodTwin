@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field test · FloodTwin</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="field.css">
+<script defer src="../engine.js"></script><script defer src="results.js"></script><script defer src="field.js"></script></head>
+<body>
+<header><nav class="wrap"><a class="brand" href="../"><img src="../mark.svg" width="34" height="34" alt="">FloodTwin</a><span class="tag">Field test</span><div class="tools"><a href="https://github.com/deveshreddyp/FloodTwin/tree/main/evidence" class="source">Methods ↗</a><a href="../">← Storm lab</a></div></nav></header>
+<main class="wrap">
+<section class="fieldintro"><div class="eyebrow">Carroll St &amp; 4th Ave · Brooklyn, NY · 2021–2026</div>
+<h1>How far off <em>was the model?</em></h1>
+<p>One FloodNet street sensor. Nine recorded storms. We fit a single multiplier on the first three, then compared the estimates against the six later peaks. The map is still synthetic.</p></section>
+<section class="panel">
+<div class="figurehead"><div><h2>Six storms outside the fit</h2><p class="hint">Peak water depth in centimetres · shorter gaps mean smaller errors</p></div>
+<label>Compare observations with<select id="model">
+<option value="q">15-minute rain · fitted</option><option value="h">Hourly rain · fitted</option><option value="raw">15-minute rain · unscaled</option><option value="total">Rain total only · fitted</option><option value="wet15">Wettest 15 min · fitted</option><option value="wet60">Wettest hour · fitted</option><option value="constant">Training mean</option>
+</select></label></div>
+<div id="metrics" aria-live="polite"></div>
+<div class="chartkey"><span><b class="observed"></b> Sensor</span><span><b class="estimate"></b> Estimate</span><span>Choose a storm below</span></div>
+<div class="axis"><span></span><div><span>0</span><span>25</span><span>50</span><span>75</span><span>100 cm</span></div><span>Miss</span></div>
+<div id="storms"></div>
+<p id="fitNote"></p>
+<div class="readout">
+<div><div class="eyebrow" id="date"></div><h2 id="comparison"></h2><p id="error"></p></div>
+<div class="rain"><div id="bars"></div><p id="rainLabel"></p></div>
+</div>
+<div class="rerun"><button class="primary" id="redo">Recompute this storm</button><span id="auditText" role="status">Run the full 5 m model in your browser using these radar inputs.</span></div>
+</section>
+<section class="finding"><div><div class="eyebrow">Result · a close call</div><h2>Finer rainfall did not always help.</h2>
+<p>Hourly inputs gave a smaller mean absolute error (15.0 cm) than 15-minute inputs (16.5 cm). Giving big misses more weight with root mean square error reverses that order. The wettest hour alone came close. With only six test storms, there is no clear winner.</p></div><a href="results.csv" download>↓ Results CSV</a></section>
+<section class="panel breakdown"><h2>What changed between methods?</h2><p>Choose a metric to sort all seven estimates. Each uses the same six test dates. Errors are in cm.</p>
+<div class="seg" id="metric"><button value="mae" aria-pressed="true">Mean absolute error</button><button value="rmse" aria-pressed="false">Root mean square error</button></div>
+<div id="methods"></div>
+<details><summary>Check the fit and all nine storm windows</summary>
+<p>Every fit multiplies one input by a constant. The multiplier minimizes squared peak-depth errors on storms 1–3, with no intercept. Each simulation starts dry two hours before the hour containing the first recorded flooding. NOAA radar gives the rainfall estimate for each six-hour window. The maximum depth over the entire synthetic map is compared with one fixed sensor. This is a deliberately demanding transfer test.</p>
+<div id="fit"></div>
+<a href="storms.json">Rain and observations ↗</a> · <a href="https://github.com/deveshreddyp/FloodTwin/tree/main/evidence">Reproduce the analysis ↗</a></details>
+<p class="hint">These windows were chosen using recorded flooding. We cannot assess missed floods or false alarms. The adjusted model is a retrospective comparison for this one corner, unsuitable for warnings or street design.</p>
+</section>
+<section class="panel" id="events"><div class="eyebrow">Second question · 3,829 recorded events screened</div><h2>Does deeper water always last longer?</h2>
+<p>Compare two events at the same NYC sensor. Count a reversal when the deeper event spent less time above the selected threshold. Both events must have positive recorded time above it.</p>
+<div class="pairControls"><label>Threshold<select id="level"><option value="4">4 inches · 10.16 cm</option><option value="12">12 inches · 30.48 cm</option><option value="24">24 inches · 60.96 cm</option></select></label>
+<label class="checkbox"><input id="margin" type="checkbox">Require differences over 1 inch and 10 minutes</label></div>
+<div id="eventStats" aria-live="polite"></div>
+<p class="hint">This compares peak depth with duration at a point. It does not measure road area or the effect of an intervention. Repeated events form overlapping pairs. Busy sensors contribute more pairs, and the records include multiple flooding mechanisms. Ties are excluded.</p>
+</section>
+<section id="method"><div class="eyebrow">Sources and limits</div>
+<h2>One model, two separate questions.</h2>
+<p>The <a href="../">storm lab</a> isolates the effect of rain timing on hypothetical streets. This page asks how well the same equations transfer to one sensor and whether a single metric can describe observed floods. The model lacks the actual catchment, terrain, sewers and changing groundwater levels at that corner.</p>
+<p>FloodNet NYC via <a href="https://data.cityofnewyork.us/d/aq7i-eu5q">NYC Open Data</a> · NOAA MRMS radar · <a href="https://github.com/mebauer/floodnet-nyc-tutorial/tree/e65121faa34622e116bc42a5a9243d0b3752269a">Mark Bauer’s curated snapshot and storm split</a>. FloodNet-derived data adapted under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://github.com/deveshreddyp/FloodTwin/tree/main/evidence">Attribution and calculations ↗</a></p></section>
+</main>
+<footer><div class="wrap"><strong>FloodTwin</strong><span>Computational Science Challenge · Built with OpenAI Codex assistance</span><a href="../">Back to the lab</a></div></footer>
+</body></html>

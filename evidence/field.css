@@ -1,0 +1,63 @@
+.wrap{max-width:1020px}
+.fieldintro{margin:36px 0 24px}.fieldintro p{font-size:18px;max-width:790px;margin-top:12px}
+.fieldintro h1{font-size:clamp(34px,4.8vw,53px)}
+.figurehead{margin-bottom:14px}
+label{font-size:13px;color:var(--muted);display:grid;gap:4px;font-weight:bold}
+h2+p{margin-top:6px}
+#metrics,#eventStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat{padding:14px 17px;background:#edf6f3;border-radius:10px}
+.stat strong{display:block;font-size:28px;line-height:1.2;letter-spacing:-1px}
+.stat span{font-size:14px;color:var(--muted)}
+.chartkey{display:flex;gap:18px;align-items:center;margin:20px 0 8px;font-size:14px}
+.chartkey span:last-child{margin-left:auto;color:var(--muted);font-size:13px}
+.observed,.estimate{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;background:var(--a);border:1px solid white}
+.estimate{background:#c55c26;border-radius:2px;transform:rotate(45deg);margin-right:3px}
+#storms button,.axis{display:grid;grid-template-columns:112px 1fr 85px;gap:22px;width:100%;padding:10px 12px;font-size:14px;border:1px solid transparent;text-align:left;align-items:center}
+#storms button:hover,#storms [aria-pressed=true]{background:#f2f8f6;border-color:#9accc4;color:var(--ink)}
+.axis{padding-block:3px;color:var(--muted);font-size:12px}
+.axis div{display:flex;justify-content:space-between;position:relative;height:20px}
+.axis div span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis div span:nth-child(2){left:25%}.axis div span:nth-child(3){left:50%}.axis div span:nth-child(4){left:75%}.axis div span:nth-child(5){left:100%}
+#storms button>span:last-child,.axis>span:last-child{text-align:right}
+.track{position:relative;height:20px;background:linear-gradient(to bottom,transparent 46%,#dce6e5 46%,#dce6e5 54%,transparent 54%)}
+.track b,.track em{position:absolute;display:block;top:50%;transform:translate(-50%,-50%);width:14px;height:14px}
+.track b.estimate{transform:translate(-50%,-50%) rotate(45deg);width:12px;height:12px}
+.track em{transform:translateY(-50%);background:#98aaad;height:4px}
+#fitNote,.hint,.rain p,.rerun{font-size:14px;color:var(--muted)}
+#fitNote{margin-top:12px}
+.readout{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;padding:20px 0;border-top:1px solid var(--edge);margin-top:15px}
+#bars{display:flex;gap:2px;height:72px;align-items:end;border-bottom:1px solid var(--edge)}
+#bars span{background:#3484af;flex:1;border-radius:2px 2px 0 0}
+.rain p{font-size:13px;margin-top:6px}
+.rerun,.pairControls{display:flex;gap:16px;align-items:center}
+.finding a{color:#baf6eb;font-weight:bold;white-space:nowrap}
+.finding p{max-width:750px}
+#metric{width:fit-content;margin:17px 0}
+#methods button{display:grid;grid-template-columns:minmax(170px,1.1fr) 2fr 50px;width:100%;text-align:left;gap:16px;padding:10px 5px;border:none}
+#methods span:last-child{text-align:right}
+#methods i{min-width:0;height:12px;display:block;border-radius:4px;background:#8eabb4}
+#methods [aria-pressed=true] i{background:var(--teal)}
+#methods [aria-pressed=true]{color:var(--teal)}
+#fit{margin:16px 0;overflow-x:auto}
+table{width:100%;text-align:right;border-collapse:collapse;font-size:14px}
+th,td{padding:7px;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}
+details{margin-top:16px}
+#events{margin-top:22px}
+.checkbox{display:flex;align-items:center;cursor:pointer}
+.checkbox input{width:18px;height:18px}
+.pairControls{margin-top:18px;gap:25px}
+@media(max-width:720px){
+.fieldintro{margin-top:22px}.fieldintro p{font-size:15px}
+.fieldintro .eyebrow{font-size:10px;letter-spacing:1px}
+#metrics,#eventStats{gap:5px}.stat{padding:9px 7px;line-height:1.2}
+.stat strong{font-size:clamp(16px,4.8vw,23px);letter-spacing:-.6px}.stat span{font-size:11px}
+#storms button,.axis{padding:9px 4px;font-size:12px;grid-template-columns:75px 1fr 54px;gap:12px}
+.axis,.chartkey,.chartkey span:last-child{font-size:11px}.axis{padding-block:0}.chartkey{gap:10px}.chartkey span:last-child{display:none}
+.readout{grid-template-columns:1fr;gap:12px}.figurehead label,.figurehead select{width:100%}
+.rerun,.pairControls{align-items:flex-start;flex-direction:column;gap:9px}.rerun button{width:100%}
+#methods button{grid-template-columns:120px 1fr 36px;font-size:12px;gap:8px}
+#metric button{font-size:12px;white-space:normal;padding-inline:6px}
+#bars{height:52px}.figurehead{gap:12px}
+}
+@media(max-width:390px){.axis div span:nth-child(even){display:none}#storms button{font-size:11px}.axis{font-size:10px}}

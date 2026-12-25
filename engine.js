@@ -16,8 +16,15 @@
 
   function configure(input) {
     const p = Object.assign({}, defaults, input);
-    for (const [k, min, max] of [['rain',0,300], ['duration',1,180], ['drain',0,200]]) {
+    for (const [k, min, max] of [['rain',0,300], ['duration',1,input.quarters===undefined?180:360], ['drain',0,200]]) {
       if (!Number.isFinite(p[k]) || p[k] < min || p[k] > max) throw new RangeError(k);
+    }
+    if (p.quarters!==undefined) {
+      if (!Array.isArray(p.quarters) || !p.quarters.length || p.quarters.length>24 ||
+          Array.from(p.quarters).some(v=>!Number.isFinite(v)||v<0||v>200))
+        throw new RangeError('Expected 1–24 consecutive quarter-hour rain depths in mm');
+      p.duration=15*p.quarters.length;
+      p.rain=p.quarters.reduce((a,b)=>a+b,0)*60/p.duration;
     }
     if (!Number.isInteger(p.duration)) throw new RangeError('duration must be whole minutes');
     if (!Number.isInteger(p.tail) || p.tail<0 || p.tail>180) throw new RangeError('tail must be 0–180 whole minutes');
@@ -108,7 +115,9 @@
 
   function run(input={}) {
     const params=configure(input);
-    const {rain,duration,drain,plan,dt}=params;
+    const {rain,duration,drain,plan,dt,quarters}=params;
+    // The measured-input experiment uses constant intensity within each bin.
+    const rate=t=>quarters ? 4*(quarters[Math.floor(t/900)]??0) : intensity(t,duration*60,rain);
     const map=layout(plan==='green'||plan==='hybrid');
     const {land,drains,rainfallWeight}=map;
     const faces=links(map,dt);
@@ -129,7 +138,7 @@
         }
       }
       const error=rainVolume-absorbed-removed-volume;
-      frames.push({minute,rain:intensity(minute,duration,rain),depth:h.slice(),maxDepth,area,roadArea,
+      frames.push({minute,rain:rate(minute*60),depth:h.slice(),maxDepth,area,roadArea,
         volume,input:rainVolume,infiltrated:absorbed,drained:removed,error});
       if (maxDepth>summary.peakDepth) {summary.peakDepth=maxDepth;summary.peakMinute=minute;}
       summary.peakArea=Math.max(summary.peakArea,area);
@@ -139,7 +148,7 @@
     }
     sample(0);
     for(let step=1;step<=(duration+params.tail)*60/dt;step++) {
-      const p=intensity((step-0.5)*dt,duration*60,rain)*dt/3600000;
+      const p=rate((step-0.5)*dt)*dt/3600000;
       rainVolume+=p*N*CELL;
       let loss=0;
       for(let i=0;i<N;i++) {
